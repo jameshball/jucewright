@@ -287,9 +287,14 @@
             auto start = pointFromParams (params, "x", "y");
             auto end = pointFromParams (params, "toX", "toY");
 
+            auto button = juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier);
+            const auto buttonName = getString (params, "button", {});
+            if (buttonName.isNotEmpty() && !parseMouseButton (buttonName, button))
+                return error ("invalid_button", "Unknown mouse button: " + buttonName);
+
             if (auto* target = findComponentAt (*coordinateRoot, start))
             {
-                synthesizeDragOn (*target, start, end, getDragSteps (params));
+                synthesizeDragOn (*target, start, end, getDragSteps (params), button);
                 return snapshotAfterAction();
             }
 

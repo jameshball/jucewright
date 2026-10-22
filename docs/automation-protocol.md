@@ -557,6 +557,7 @@ jucewright -s MyPlugin mouse-down 100 200
 jucewright -s MyPlugin mouse-up 100 200
 jucewright -s MyPlugin wheel 100 200 --dy -0.5
 jucewright -s MyPlugin drag-xy 100 200 180 260 --steps 8
+jucewright -s MyPlugin drag-xy 100 200 180 260 --button middle   # right or middle; left by default
 ```
 
 Low-level `mouse-down`, `mouse-move` (or `hover`), and `mouse-up` form a

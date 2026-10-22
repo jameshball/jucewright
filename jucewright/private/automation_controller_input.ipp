@@ -305,7 +305,8 @@
             return juce::jlimit (1, 100, getInt (params, "steps", 1));
         }
 
-        void synthesizeDragOn (juce::Component& target, juce::Point<int> rootStart, juce::Point<int> rootEnd, int steps)
+        void synthesizeDragOn (juce::Component& target, juce::Point<int> rootStart, juce::Point<int> rootEnd, int steps,
+                               juce::ModifierKeys button = juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier))
         {
             auto* coordinateRoot = coordinateRootFor (target);
 
@@ -324,7 +325,7 @@
                     };
 
                     auto now = juce::Time::currentTimeMillis();
-                    auto downModifiers = juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier);
+                    auto downModifiers = button;
 
                     peer->handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse,
                                             toPeerPoint (rootStart),
@@ -366,7 +367,7 @@
             auto start = target.getLocalPoint (coordinateRoot, rootStart).toFloat();
             auto source = juce::Desktop::getInstance().getMainMouseSource();
             auto now = juce::Time::getCurrentTime();
-            auto downModifiers = juce::ModifierKeys (juce::ModifierKeys::leftButtonModifier);
+            auto downModifiers = button;
 
             target.mouseDown ({ source,
                                 start,

@@ -322,6 +322,10 @@ int main (int argc, char* argv[])
             if (steps.isNotEmpty())
                 params.getDynamicObject()->setProperty ("steps", steps.getIntValue());
 
+            const auto button = optionValue (args, "--button");
+            if (button.isNotEmpty())
+                params.getDynamicObject()->setProperty ("button", button);
+
             printResult (request (*sessionObject, "drag_xy", params));
             return 0;
         }
