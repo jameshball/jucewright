@@ -266,7 +266,7 @@
                 details.isSmooth = true;
 
                 const auto peerPoint = peer->getComponent().getLocalPoint (coordinateRoot, pointFromParams (params, "x", "y")).toFloat();
-               #if JUCE_MAC
+               #if JUCE_MAC || JUCE_LINUX || JUCE_BSD
                 setVirtualPointer (peer->localToGlobal (peerPoint));
                #endif
                 peer->handleMouseWheel (juce::MouseInputSource::InputSourceType::mouse, peerPoint, juce::Time::currentTimeMillis(), details);

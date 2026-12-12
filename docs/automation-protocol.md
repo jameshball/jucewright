@@ -573,13 +573,13 @@ Pointer drags inside a `DragAndDropContainer` pass through JUCE's native peer
 input dispatch, including mouse-source state and mouse listeners. Ordinary
 controls continue to receive direct semantic mouse callbacks.
 
-Pointer input never moves the real cursor. On macOS, once automation sends
-pointer input, the app sees the pointer where that input last put it: JUCE
-re-reads the system pointer when components appear or move under it, and from
-JUCE 9.0.6 moves its mouse source there, which would otherwise undo a hover
-as soon as it showed something. Other apps still see the real cursor. Windows
-and Linux do not do this yet, so with JUCE 9.0.6 or later a hover there lasts
-only until something appears or moves under the pointer.
+Pointer input never moves the real cursor. On macOS and Linux, once
+automation sends pointer input, the app sees the pointer where that input last
+put it: JUCE re-reads the system pointer when components appear or move under
+it, and from JUCE 9.0.6 moves its mouse source there, which would otherwise
+undo a hover as soon as it showed something. Other apps still see the real
+cursor. Windows does not do this yet, so with JUCE 9.0.6 or later a hover
+there lasts only until something appears or moves under the pointer.
 
 
 Keyboard and text:

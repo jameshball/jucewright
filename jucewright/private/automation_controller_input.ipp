@@ -454,7 +454,7 @@
         // pointer where its input puts it (see setVirtualPointer).
         static void injectMouse (juce::ComponentPeer& peer, juce::Point<float> peerPoint, juce::ModifierKeys modifiers, float pressure, juce::int64 time)
         {
-           #if JUCE_MAC
+           #if JUCE_MAC || JUCE_LINUX || JUCE_BSD
             setVirtualPointer (peer.localToGlobal (peerPoint));
            #endif
             peer.handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse, peerPoint, modifiers, pressure, 0.0f, time);

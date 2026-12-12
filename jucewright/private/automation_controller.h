@@ -17,8 +17,8 @@
 
 namespace jucewright
 {
-#if JUCEWRIGHT_ENABLE_AUTOMATION && JUCE_MAC
-    // Defined in jucewright.mm.
+#if JUCEWRIGHT_ENABLE_AUTOMATION && (JUCE_MAC || JUCE_LINUX || JUCE_BSD)
+    // Defined in jucewright.mm on macOS and jucewright.cpp elsewhere.
     void setVirtualPointer (juce::Point<float> rawScreenPosition);
 #endif
 
