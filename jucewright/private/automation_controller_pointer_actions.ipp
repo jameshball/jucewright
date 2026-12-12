@@ -265,10 +265,11 @@
                 details.isReversed = (bool) params.getProperty ("isReversed");
                 details.isSmooth = true;
 
-                peer->handleMouseWheel (juce::MouseInputSource::InputSourceType::mouse,
-                                        peer->getComponent().getLocalPoint (coordinateRoot, pointFromParams (params, "x", "y")).toFloat(),
-                                        juce::Time::currentTimeMillis(),
-                                        details);
+                const auto peerPoint = peer->getComponent().getLocalPoint (coordinateRoot, pointFromParams (params, "x", "y")).toFloat();
+               #if JUCE_MAC
+                setVirtualPointer (peer->localToGlobal (peerPoint));
+               #endif
+                peer->handleMouseWheel (juce::MouseInputSource::InputSourceType::mouse, peerPoint, juce::Time::currentTimeMillis(), details);
             }
 
             return snapshotAfterAction();

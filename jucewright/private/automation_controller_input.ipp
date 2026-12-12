@@ -327,18 +327,8 @@
                     auto now = juce::Time::currentTimeMillis();
                     auto downModifiers = button;
 
-                    peer->handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse,
-                                            toPeerPoint (rootStart),
-                                            juce::ModifierKeys(),
-                                            0.0f,
-                                            0.0f,
-                                            now);
-                    peer->handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse,
-                                            toPeerPoint (rootStart),
-                                            downModifiers,
-                                            1.0f,
-                                            0.0f,
-                                            now + 1);
+                    injectMouse (*peer, toPeerPoint (rootStart), juce::ModifierKeys(), 0.0f, now);
+                    injectMouse (*peer, toPeerPoint (rootStart), downModifiers, 1.0f, now + 1);
 
                     for (int i = 1; i <= steps; ++i)
                     {
@@ -346,20 +336,10 @@
                             rootStart.x + (rootEnd.x - rootStart.x) * i / steps,
                             rootStart.y + (rootEnd.y - rootStart.y) * i / steps
                         };
-                        peer->handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse,
-                                                toPeerPoint (point),
-                                                downModifiers,
-                                                1.0f,
-                                                0.0f,
-                                                now + 16 * i);
+                        injectMouse (*peer, toPeerPoint (point), downModifiers, 1.0f, now + 16 * i);
                     }
 
-                    peer->handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse,
-                                            toPeerPoint (rootEnd),
-                                            juce::ModifierKeys(),
-                                            0.0f,
-                                            0.0f,
-                                            now + 16 * steps + 1);
+                    injectMouse (*peer, toPeerPoint (rootEnd), juce::ModifierKeys(), 0.0f, now + 16 * steps + 1);
                     return;
                 }
             }
@@ -445,9 +425,9 @@
                 // Components read keyboard modifiers from the current state.
                 const auto previous = juce::ModifierKeys::currentModifiers;
                 juce::ModifierKeys::currentModifiers = keys;
-                peer->handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse, peerPoint, keys, 0.0f, 0.0f, now);
-                peer->handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse, peerPoint, keys.withFlags (button.getRawFlags()), 1.0f, 0.0f, now + 1);
-                peer->handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse, peerPoint, keys, 0.0f, 0.0f, now + 2);
+                injectMouse (*peer, peerPoint, keys, 0.0f, now);
+                injectMouse (*peer, peerPoint, keys.withFlags (button.getRawFlags()), 1.0f, now + 1);
+                injectMouse (*peer, peerPoint, keys, 0.0f, now + 2);
                 juce::ModifierKeys::currentModifiers = previous;
             }
         }
@@ -470,6 +450,16 @@
             }
         }
 
+        // Every injected pointer event goes through here, so the app sees the
+        // pointer where its input puts it (see setVirtualPointer).
+        static void injectMouse (juce::ComponentPeer& peer, juce::Point<float> peerPoint, juce::ModifierKeys modifiers, float pressure, juce::int64 time)
+        {
+           #if JUCE_MAC
+            setVirtualPointer (peer.localToGlobal (peerPoint));
+           #endif
+            peer.handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse, peerPoint, modifiers, pressure, 0.0f, time);
+        }
+
         void sendPeerMouseEvent (juce::Component& coordinateRoot, juce::Point<int> rootPoint, juce::ModifierKeys modifiers, float pressure)
         {
             if (root == nullptr)
@@ -478,12 +468,7 @@
             if (auto* peer = coordinateRoot.getPeer())
             {
                 auto peerPoint = peer->getComponent().getLocalPoint (&coordinateRoot, rootPoint).toFloat();
-                peer->handleMouseEvent (juce::MouseInputSource::InputSourceType::mouse,
-                                        peerPoint,
-                                        modifiers,
-                                        pressure,
-                                        0.0f,
-                                        juce::Time::currentTimeMillis());
+                injectMouse (*peer, peerPoint, modifiers, pressure, juce::Time::currentTimeMillis());
             }
         }
 

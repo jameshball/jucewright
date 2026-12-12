@@ -17,6 +17,11 @@
 
 namespace jucewright
 {
+#if JUCEWRIGHT_ENABLE_AUTOMATION && JUCE_MAC
+    // Defined in jucewright.mm.
+    void setVirtualPointer (juce::Point<float> rawScreenPosition);
+#endif
+
 #if JUCEWRIGHT_ENABLE_AUTOMATION
     class AutomationController : private juce::Thread
     {

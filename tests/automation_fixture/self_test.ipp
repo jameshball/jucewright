@@ -550,6 +550,23 @@
             runCli ({ "-s", sessionName, "mouse-move", pointerX, pointerY });
             runCli ({ "-s", sessionName, "press", "Escape", "--component-id", "advanced.inputProbe" });
             assertStatus (readSnapshot(), "Escape held=false drags=1");
+            // A hover outlasts what it shows: JUCE re-reads the pointer when
+            // the probe's hover part appears, and must find it where the
+            // automation put it, not where the real cursor is.
+            const auto hoverRevealShown = [this] {
+                const auto node = findByComponentName (readSnapshot(), "advanced.hoverReveal");
+                return !node.isVoid() && (bool) asObject (node, "advanced.hoverReveal").getProperty ("visible");
+            };
+            runCli ({ "-s", sessionName, "hover", juce::String (dragBoxAfterBounds.getCentreX()), juce::String (dragBoxAfterBounds.getCentreY()) });
+            require (!hoverRevealShown(), "the hover part showed with the pointer off the probe");
+            runCli ({ "-s", sessionName, "hover", pointerX, pointerY });
+            runCli ({ "-s", sessionName, "wait", "--ms", "300" });
+            require (hoverRevealShown(), "a hover was undone when the part it showed appeared");
+            const auto seen = asObject (findByComponentName (readSnapshot(), "advanced.hoverReveal"), "advanced.hoverReveal").getProperty ("title").toString();
+            const auto hovered = juce::Point<int> (pointerProbeBounds.getCentreX() - pointerProbeBounds.getX(), pointerProbeBounds.getCentreY() - pointerProbeBounds.getY()).toString();
+            require (seen == hovered, "the app saw the pointer at " + seen + ", not where it was hovered (" + hovered + ")");
+            runCli ({ "-s", sessionName, "hover", juce::String (dragBoxAfterBounds.getCentreX()), juce::String (dragBoxAfterBounds.getCentreY()) });
+            require (!hoverRevealShown(), "leaving the probe left its hover part showing");
 
             runCli ({ "-s", sessionName, "wheel", juce::String (dragBoxAfterBounds.getCentreX()), juce::String (dragBoxAfterBounds.getCentreY()), "--dy", "-1" });
             runCli ({ "-s",

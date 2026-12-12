@@ -65,6 +65,36 @@ namespace jucewright
             method_setImplementation (class_getInstanceMethod ([NSApplication class], @selector (keyWindow)),
                                       imp_implementationWithBlock (^NSWindow* (id) { return virtualKeyWindow != 0 ? [NSApp windowWithWindowNumber: virtualKeyWindow] : nil; }));
         }
+
+        // Where automation last put the pointer, in JUCE's raw screen
+        // coordinates (top-left origin); valid once pointer input is sent.
+        juce::Point<float> virtualPointer;
+        IMP originalMouseLocation = nullptr;
+
+        NSPoint virtualMouseLocation (id, SEL)
+        {
+            // The inverse of JUCE's getCurrentRawMousePosition, which flips y
+            // against the main screen's height.
+            const auto screens = [NSScreen screens];
+            const auto height = [screens count] > 0 ? [[screens objectAtIndex: 0] frame].size.height : 0.0;
+            return NSMakePoint (virtualPointer.x, height - virtualPointer.y);
+        }
+    }
+
+    // JUCE re-reads the system pointer whenever a component appears or moves
+    // under it (a "fake" mouse move), and since JUCE 9.0.6 it moves its mouse
+    // source there. Injected input never moves the real cursor, so that
+    // would undo every automated hover as soon as the hover showed
+    // something. Instead, once automation sends pointer input, this app sees
+    // the pointer where automation last put it; the real cursor, and every
+    // other app, are left alone.
+    void setVirtualPointer (juce::Point<float> rawScreenPosition)
+    {
+        virtualPointer = rawScreenPosition;
+
+        if (originalMouseLocation == nullptr)
+            originalMouseLocation = method_setImplementation (class_getClassMethod ([NSEvent class], @selector (mouseLocation)),
+                                                              reinterpret_cast<IMP> (virtualMouseLocation));
     }
 
     // macOS may refuse to bring a launched app to the front while the user

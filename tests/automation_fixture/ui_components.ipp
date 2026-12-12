@@ -290,7 +290,7 @@
         int dragEvents = 0;
     };
 
-    class InputProbe : public juce::Component
+    class InputProbe : public juce::Component, private juce::Timer
     {
     public:
         InputProbe()
@@ -298,6 +298,38 @@
             setName ("advanced.inputProbe");
             setComponentID ("advanced.inputProbe");
             setWantsKeyboardFocus (true);
+            // Shown while the pointer is over the probe, as hover controls
+            // are. Showing it makes JUCE re-read the pointer (a fake move).
+            hoverReveal.setName ("advanced.hoverReveal");
+            hoverReveal.setComponentID ("advanced.hoverReveal");
+            addChildComponent (hoverReveal);
+        }
+
+        void resized() override
+        {
+            hoverReveal.setBounds (getWidth() - 20, 0, 20, 12);
+        }
+
+        void mouseEnter (const juce::MouseEvent&) override
+        {
+            hoverReveal.setVisible (true);
+            startTimer (20);
+        }
+
+        void mouseExit (const juce::MouseEvent& event) override
+        {
+            // Onto the hover part itself is still over the probe.
+            hoverReveal.setVisible (getLocalBounds().contains (event.getEventRelativeTo (this).getPosition()));
+            if (!hoverReveal.isVisible()) {
+                stopTimer();
+            }
+        }
+
+        // Where JUCE says the pointer is, as the hover part's title, so a
+        // test can see it agrees with the input that put it there.
+        void timerCallback() override
+        {
+            hoverReveal.setTitle (getMouseXYRelative().toString());
         }
 
         void paint (juce::Graphics& g) override
@@ -365,6 +397,7 @@
         int selectionCount = 0, selectionMask = 0;
         bool pointerHeld = false;
         int heldDrags = 0;
+        juce::Component hoverReveal;
         static juce::String describeKey (const juce::KeyPress& key)
         {
             juce::String result;
