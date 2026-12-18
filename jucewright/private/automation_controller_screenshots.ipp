@@ -215,12 +215,21 @@
                     continue;
                 }
 
-                const auto screenBounds = component->getScreenBounds();
+                // Where the window really is, in the same units as globalArea:
+                // a window may draw at a scale of its own (a tooltip takes
+                // that of what it describes).
+                auto* peer = component->getPeer();
+
+                if (peer == nullptr)
+                    continue;
+
+                const auto ownScale = component->getDesktopScaleFactor() / desktop.getGlobalScaleFactor();
+                const auto screenBounds = (peer->getBounds().toFloat() / desktop.getGlobalScaleFactor()).toNearestInt();
 
                 if (!screenBounds.intersects (globalArea))
                     continue;
 
-                auto transientImage = component->createComponentSnapshot (component->getLocalBounds(), false, scaleX);
+                auto transientImage = component->createComponentSnapshot (component->getLocalBounds(), false, scaleX * ownScale);
 
                 if (transientImage.isNull())
                     continue;
@@ -250,7 +259,8 @@
                     return true;
             }
 
-            return type (component).containsIgnoreCase ("PopupMenu");
+            // JUCE's TooltipWindow, and windows made like it, are named so.
+            return type (component).containsIgnoreCase ("PopupMenu") || component.getName() == "tooltip";
         }
 
         bool compositeOpenGLComponents (juce::Component& target,

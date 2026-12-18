@@ -128,6 +128,7 @@
                                "accessible",
                                "role",
                                "title",
+                               "tooltip",
                                "value",
                                "enabled",
                                "visible",
@@ -619,6 +620,14 @@
 
                 if (handler->getValueInterface() != nullptr)
                     node->setProperty ("value", handler->getValueInterface()->getCurrentValueAsString());
+            }
+
+            if (auto* client = dynamic_cast<juce::TooltipClient*> (&component))
+            {
+                const auto tooltip = client->getTooltip();
+
+                if (tooltip.isNotEmpty())
+                    node->setProperty ("tooltip", tooltip);
             }
 
             if (auto* button = dynamic_cast<juce::Button*> (&component))

@@ -672,6 +672,28 @@
             clickRef (refByComponentName (snapshot, "advanced.reset"));
             snapshot = readSnapshot();
             assertStatus (snapshot, "Status: Reset");
+
+            // At an interface scale other than 1 the pointer still lands
+            // where it was put, in the same coordinates as the snapshot.
+            const auto setGlobalScale = [] (float scale)
+            {
+                juce::WaitableEvent scaled;
+                juce::MessageManager::callAsync ([scale, &scaled] { juce::Desktop::getInstance().setGlobalScaleFactor (scale); scaled.signal(); });
+                scaled.wait (2000);
+            };
+            const auto probe = boundsOf (findByComponentName (snapshot, "advanced.inputProbe"));
+            const auto box = boundsOf (findByComponentName (snapshot, "advanced.dragBox"));
+            auto point = probe.getBottomLeft() + juce::Point<int> (6, -6);
+            if (box.contains (point))
+                point = probe.getBottomRight() + juce::Point<int> (-6, -6);
+            require (!box.contains (point), "no free point on the input probe for the scaled hover");
+            setGlobalScale (1.5f);
+            runCli ({ "-s", sessionName, "hover", juce::String (point.x), juce::String (point.y) });
+            runCli ({ "-s", sessionName, "wait", "--ms", "300" });
+            const auto seenScaled = asObject (findByComponentName (readSnapshot(), "advanced.hoverReveal"), "advanced.hoverReveal").getProperty ("title").toString();
+            setGlobalScale (1.0f);
+            const auto expected = (point - probe.getPosition()).toString();
+            require (seenScaled == expected, "at an interface scale of 1.5 the app saw the pointer at " + seenScaled + ", not where it was hovered (" + expected + ")");
         }
 
         juce::String runCli (std::initializer_list<juce::String> args)

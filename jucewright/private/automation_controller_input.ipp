@@ -321,7 +321,7 @@
                 {
                     const auto toPeerPoint = [peer, coordinateRoot] (juce::Point<int> rootPoint)
                     {
-                        return peer->getComponent().getLocalPoint (coordinateRoot, rootPoint).toFloat();
+                        return peerPointFor (*peer, *coordinateRoot, rootPoint);
                     };
 
                     auto now = juce::Time::currentTimeMillis();
@@ -420,7 +420,7 @@
 
             if (auto* peer = coordinateRoot.getPeer())
             {
-                auto peerPoint = peer->getComponent().getLocalPoint (&coordinateRoot, rootPoint).toFloat();
+                auto peerPoint = peerPointFor (*peer, coordinateRoot, rootPoint);
                 auto now = juce::Time::currentTimeMillis();
                 // Components read keyboard modifiers from the current state.
                 const auto previous = juce::ModifierKeys::currentModifiers;
@@ -450,6 +450,14 @@
             }
         }
 
+        // A peer takes positions in screen units before the window's desktop
+        // scale (an app's interface size) is applied; JUCE divides by it.
+        static juce::Point<float> peerPointFor (juce::ComponentPeer& peer, const juce::Component& coordinateRoot, juce::Point<int> rootPoint)
+        {
+            auto& window = peer.getComponent();
+            return window.getLocalPoint (&coordinateRoot, rootPoint).toFloat() * window.getDesktopScaleFactor();
+        }
+
         // Every injected pointer event goes through here, so the app sees the
         // pointer where its input puts it (see setVirtualPointer).
         static void injectMouse (juce::ComponentPeer& peer, juce::Point<float> peerPoint, juce::ModifierKeys modifiers, float pressure, juce::int64 time)
@@ -467,7 +475,7 @@
 
             if (auto* peer = coordinateRoot.getPeer())
             {
-                auto peerPoint = peer->getComponent().getLocalPoint (&coordinateRoot, rootPoint).toFloat();
+                auto peerPoint = peerPointFor (*peer, coordinateRoot, rootPoint);
                 injectMouse (*peer, peerPoint, modifiers, pressure, juce::Time::currentTimeMillis());
             }
         }

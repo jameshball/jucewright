@@ -265,7 +265,7 @@
                 details.isReversed = (bool) params.getProperty ("isReversed");
                 details.isSmooth = true;
 
-                const auto peerPoint = peer->getComponent().getLocalPoint (coordinateRoot, pointFromParams (params, "x", "y")).toFloat();
+                const auto peerPoint = peerPointFor (*peer, *coordinateRoot, pointFromParams (params, "x", "y"));
                #if JUCE_MAC || JUCE_LINUX || JUCE_BSD
                 setVirtualPointer (peer->localToGlobal (peerPoint));
                #endif

@@ -443,6 +443,9 @@ Snapshot modes:
 | `full` | Complete serialized component tree. Use when debugging serializer behavior or missing compact context. |
 | `minimal` | Smaller compact tree. Bounds are omitted by default unless requested. |
 
+A node for a component that is a `juce::TooltipClient` with a tooltip carries it
+as `tooltip`.
+
 Snapshot options:
 
 | Option | CLI | MCP |
@@ -677,7 +680,8 @@ Component screenshots composite attached JUCE OpenGL component framebuffers into
 the normal JUCE component snapshot where possible. Native screenshots are still
 available when the host platform supports `juce::createSnapshotOfNativeWindow`.
 Root and window screenshots also composite visible JUCE popup menus and tooltips
-that intersect the requested capture area. Screenshot metadata reports the number
+that intersect the requested capture area, where and at the size they show on
+screen. Screenshot metadata reports the number
 of overlays in `capturedTransientWindows`.
 
 ## Windows, Dialogs, And Popups
