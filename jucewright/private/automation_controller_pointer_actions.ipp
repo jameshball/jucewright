@@ -264,6 +264,7 @@
                 details.deltaY = (float) params.getProperty ("deltaY");
                 details.isReversed = (bool) params.getProperty ("isReversed");
                 details.isSmooth = true;
+                details.isInertial = false;
 
                 const auto peerPoint = peerPointFor (*peer, *coordinateRoot, pointFromParams (params, "x", "y"));
                #if JUCE_MAC || JUCE_LINUX || JUCE_BSD
